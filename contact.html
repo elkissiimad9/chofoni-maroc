@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHOFONI | Contact & Conciergerie</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23050505%22/><text x=%2250%22 y=%2250%22 font-family=%22serif%22 font-weight=%22bold%22 font-size=%2265%22 fill=%22%23CB9D36%22 text-anchor=%22middle%22 dy=%22.35em%22>C</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { 'chofoni-gold': '#CB9D36', 'chofoni-dark': '#050505', 'chofoni-burgundy': '#742038' },
+                    fontFamily: { serif: ['Cinzel', 'serif'], sans: ['Montserrat', 'sans-serif'] },
+                    animation: { 'fade-in-up': 'fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards', 'slow-zoom': 'slowZoom 20s linear infinite alternate' },
+                    keyframes: { fadeInUp: { 'from': { opacity: '0', transform: 'translateY(20px)' }, 'to': { opacity: '1', transform: 'translateY(0)' } }, slowZoom: { '0%': { transform: 'scale(1)' }, '100%': { transform: 'scale(1.1)' } } }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #050505; color: white; overflow-x: hidden; font-family: 'Montserrat', sans-serif; } 
+        .font-serif { font-family: 'Cinzel', serif; } 
+        .glass { background: rgba(5, 5, 5, 0.95); backdrop-filter: blur(15px); border-bottom: 1px solid rgba(203, 157, 54, 0.2); }
+        /* Style pour l'autofill chrome qui met souvent un fond bleu moche */
+        input:-webkit-autofill, textarea:-webkit-autofill { -webkit-text-fill-color: white !important; -webkit-box-shadow: 0 0 0px 1000px #0a0a0a inset !important; transition: background-color 5000s ease-in-out 0s; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const YOUR_EMAIL = "VOTRE_EMAIL@GMAIL.COM"; 
+        const YOUR_WHATSAPP = "212600000000";
+
+        // --- ICONS ---
+        const Icon = ({ path, size = 24, className = "" }) => (<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>{path}</svg>);
+        const Icons = {
+            Menu: (p) => <Icon {...p} path={<><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></>} />,
+            X: (p) => <Icon {...p} path={<><path d="M18 6 6 18"/><path d="m6 6 12 12"/></>} />,
+            ShoppingBag: (p) => <Icon {...p} path={<><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></>} />,
+            WhatsApp: (p) => <Icon {...p} path={<path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/>} />,
+            Phone: (p) => <Icon {...p} path={<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>} />,
+            Mail: (p) => <Icon {...p} path={<><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></>} />,
+            MapPin: (p) => <Icon {...p} path={<><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></>} />,
+            ArrowLeft: (p) => <Icon {...p} path={<><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></>} />,
+            Clock: (p) => <Icon {...p} path={<><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>} />
+        };
+
+        // --- COMPONENTS ---
+        const AnnouncementBar = () => (<div className="bg-black text-chofoni-gold py-2 text-[10px] md:text-xs uppercase font-bold tracking-widest text-center border-b border-chofoni-gold/20">Livraison Offerte dès 500 DH • Retours sous 14 jours</div>);
+
+        const Navbar = ({ cartCount, onOpenCart, activePage }) => {
+            const [isScrolled, setIsScrolled] = React.useState(false);
+            const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+            React.useEffect(() => { const s = () => setIsScrolled(window.scrollY > 20); window.addEventListener('scroll', s); return () => window.removeEventListener('scroll', s); }, []);
+            const links = [{l:"Accueil",h:"index.html",id:"home"}, {l:"Produits",h:"collection.html",id:"collection"}, {l:"Histoire",h:"story.html",id:"story"}, {l:"Contact",h:"contact.html",id:"contact"}];
+            return (
+                <nav className={`fixed w-full z-50 transition-all duration-500 ${isScrolled ? 'glass top-0 shadow-2xl' : 'top-[34px] bg-transparent pt-4'}`}>
+                    <div className="max-w-[1600px] mx-auto px-6 h-16 md:h-20 flex justify-between items-center relative">
+                        <div className="flex items-center gap-8">
+                            <button onClick={() => setMobileMenuOpen(true)} className="md:hidden text-white"><Icons.Menu size={24} /></button>
+                            <div className="hidden lg:flex gap-10 text-sm uppercase tracking-[0.2em] text-gray-300">{links.slice(0,2).map(l=><a key={l.id} href={l.h} className={`hover:text-chofoni-gold ${activePage===l.id?'text-chofoni-gold':''}`}>{l.l}</a>)}</div>
+                        </div>
+                        <a href="index.html" className={`font-serif text-white tracking-widest absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 ${isScrolled?'text-2xl':'text-4xl'}`}>CHOFONI</a>
+                        <div className="flex items-center gap-6 text-white">
+                            <div className="hidden lg:flex gap-10 text-sm uppercase tracking-[0.2em] text-gray-300">{links.slice(2).map(l=><a key={l.id} href={l.h} className={`hover:text-chofoni-gold ${activePage===l.id?'text-chofoni-gold':''}`}>{l.l}</a>)}</div>
+                            <button onClick={onOpenCart} className="relative"><Icons.ShoppingBag size={24}/>{cartCount>0 && <span className="absolute -top-1 -right-1 bg-chofoni-gold text-black text-[10px] w-4 h-4 rounded-full flex items-center justify-center">{cartCount}</span>}</button>
+                        </div>
+                    </div>
+                    {mobileMenuOpen && <div className="fixed inset-0 z-[60] bg-chofoni-dark flex flex-col items-center justify-center space-y-8 animate-fade-in-up"><button onClick={()=>setMobileMenuOpen(false)} className="absolute top-6 right-6 text-white"><Icons.X size={32}/></button>{links.map(l=><a key={l.id} href={l.h} className="text-2xl font-serif text-white">{l.l}</a>)}</div>}
+                </nav>
+            );
+        };
+
+        const CartDrawer = ({ isOpen, onClose, cart, onRemove }) => {
+            const [step, setStep] = React.useState('cart');
+            const total = cart.reduce((a,b) => a + b.price, 0);
+            if (!isOpen) return null;
+            return (
+                <div className="relative z-[100]">
+                    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} />
+                    <div className="fixed inset-y-0 right-0 w-[90vw] md:w-[500px] bg-chofoni-dark border-l border-chofoni-gold/20 flex flex-col shadow-2xl animate-fade-in-up">
+                        <div className="p-6 border-b border-white/5 flex justify-between items-center bg-[#080808]"><h2 className="text-xl font-serif text-white">{step === 'cart' ? `Panier (${cart.length})` : 'Commander'}</h2><button onClick={onClose}><Icons.X size={24} className="text-gray-400" /></button></div>
+                        {step === 'cart' ? (
+                            <>
+                                <div className="flex-1 overflow-y-auto p-6 space-y-6">{cart.length===0?<div className="text-center text-gray-500 mt-20">Votre panier est vide</div>:cart.map((item,i)=>(<div key={i} className="flex gap-4"><img src={item.image} className="w-16 h-20 object-cover rounded-sm"/><div className="flex-1"><div className="flex justify-between"><h3 className="text-white text-sm">{item.name}</h3><button onClick={()=>onRemove(i)}><Icons.X size={14} className="text-gray-500"/></button></div><p className="text-chofoni-gold">{item.price} DH</p></div></div>))}</div>
+                                {cart.length>0 && <div className="p-6 bg-[#080808] border-t border-white/5 space-y-4"><div className="flex justify-between text-white font-serif text-xl"><span>Total</span><span>{total} DH</span></div><button onClick={()=>setStep('checkout')} className="w-full bg-chofoni-gold text-black py-4 uppercase font-bold text-sm">Commander</button></div>}
+                            </>
+                        ) : (
+                            <div className="flex-1 p-8 overflow-y-auto">
+                                <button onClick={()=>setStep('cart')} className="flex items-center gap-2 text-gray-500 text-xs uppercase mb-8"><Icons.ArrowLeft size={14}/> Retour</button>
+                                <form action={`https://formsubmit.co/${YOUR_EMAIL}`} method="POST" className="space-y-6">
+                                    <input type="hidden" name="_subject" value={`Commande - ${total} DH`} />
+                                    <input type="hidden" name="Commande" value={cart.map(i=>`${i.name} (${i.price} DH)`).join(', ')} />
+                                    <input type="hidden" name="Total" value={`${total} DH`} />
+                                    {['Nom','Telephone','Ville','Adresse'].map(f=><div key={f} className="space-y-2"><label className="text-xs uppercase text-chofoni-gold">{f}</label><input type={f==='Telephone'?'tel':'text'} name={f} required className="w-full bg-[#151515] border border-white/10 p-4 text-white outline-none focus:border-chofoni-gold"/></div>)}
+                                    <button type="submit" className="w-full bg-chofoni-gold text-black py-5 uppercase font-bold shadow-lg mt-6">Valider</button>
+                                </form>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const Footer = () => (
+            <footer className="bg-chofoni-dark text-white pt-24 pb-12 px-6 border-t border-white/5">
+                <div className="max-w-[1600px] mx-auto grid md:grid-cols-4 gap-12 text-sm text-gray-500 mb-16">
+                    <div><h2 className="text-4xl font-serif text-chofoni-gold mb-6">CHOFONI</h2><p>Sélection exclusive de maroquinerie.</p></div>
+                    <div><h4 className="text-white text-xs uppercase font-bold mb-6">Menu</h4><div className="flex flex-col gap-3"><a href="collection.html" className="hover:text-chofoni-gold">Collection</a><a href="story.html" className="hover:text-chofoni-gold">Histoire</a><a href="contact.html" className="hover:text-chofoni-gold">Contact</a></div></div>
+                    <div><h4 className="text-white text-xs uppercase font-bold mb-6">Contact</h4><p>Casablanca, Maroc<br/>+212 5 22 00 00 00</p></div>
+                </div>
+                <div className="text-center text-xs text-gray-700 uppercase">© 2025 Chofoni.</div>
+            </footer>
+        );
+
+        const IntroLoader = ({ onComplete }) => {
+            React.useEffect(() => { setTimeout(onComplete, 1000); }, []);
+            return (<div className="fixed inset-0 z-[100] bg-chofoni-dark flex flex-col items-center justify-center text-chofoni-gold"><div className="text-4xl md:text-9xl font-serif animate-pulse">CHOFONI</div></div>);
+        };
+
+        // --- CUSTOM FLOATING INPUT COMPONENT ---
+        const FloatingInput = ({ label, name, type = "text", required = false }) => (
+            <div className="relative group z-0 mb-6 w-full">
+                <input 
+                    type={type} 
+                    name={name} 
+                    id={name} 
+                    className="block py-4 px-0 w-full text-base text-white bg-transparent border-0 border-b border-gray-600 appearance-none focus:outline-none focus:ring-0 focus:border-chofoni-gold peer" 
+                    placeholder=" " 
+                    required={required} 
+                />
+                <label 
+                    htmlFor={name} 
+                    className="peer-focus:font-medium absolute text-sm text-gray-400 duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:left-0 peer-focus:text-chofoni-gold peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6"
+                >
+                    {label}
+                </label>
+            </div>
+        );
+
+        // --- CONTACT COMPONENT ---
+        const ContactPage = () => (
+            <div className="min-h-screen bg-chofoni-dark text-white animate-fade-in-up">
+                <header className="relative h-[60vh] flex items-center justify-center overflow-hidden">
+                    <div className="absolute inset-0 bg-black/50 z-10"></div>
+                    <img src="https://images.unsplash.com/photo-1590874103328-eac38a683ce7?q=80&w=2000" className="absolute inset-0 w-full h-full object-cover animate-slow-zoom opacity-70" />
+                    <div className="relative z-20 text-center pt-20">
+                        <h1 className="text-5xl md:text-8xl font-serif mb-4">CONTACT</h1>
+                        <div className="h-[1px] w-24 bg-chofoni-gold mx-auto"></div>
+                        <p className="mt-6 text-gray-300 tracking-widest uppercase text-sm">Conciergerie & Service Client</p>
+                    </div>
+                </header>
+                
+                <div className="max-w-[1400px] mx-auto py-24 px-6 grid lg:grid-cols-2 gap-20">
+                    
+                    {/* INFO SIDE */}
+                    <div className="space-y-16">
+                        <div>
+                            <h3 className="text-3xl font-serif text-white mb-2">Showroom Privé</h3>
+                            <p className="text-chofoni-gold text-lg italic mb-8">L'expérience Chofoni en physique.</p>
+                            <div className="space-y-8">
+                                <div className="flex items-start gap-6 group">
+                                    <div className="w-14 h-14 flex items-center justify-center border border-white/10 rounded-full group-hover:border-chofoni-gold transition-colors duration-500"><Icons.MapPin size={24} className="text-gray-400 group-hover:text-chofoni-gold transition-colors"/></div>
+                                    <div><p className="text-chofoni-gold text-xs uppercase tracking-widest mb-2 font-bold">Adresse</p><p className="text-white text-xl font-light">Quartier Gauthier, Rue Jean Jaurès<br/>Casablanca, Maroc</p></div>
+                                </div>
+                                <div className="flex items-start gap-6 group">
+                                    <div className="w-14 h-14 flex items-center justify-center border border-white/10 rounded-full group-hover:border-chofoni-gold transition-colors duration-500"><Icons.Phone size={24} className="text-gray-400 group-hover:text-chofoni-gold transition-colors"/></div>
+                                    <div><p className="text-chofoni-gold text-xs uppercase tracking-widest mb-2 font-bold">Téléphone VIP</p><p className="text-white text-xl font-light">+212 5 22 00 00 00</p></div>
+                                </div>
+                                <div className="flex items-start gap-6 group">
+                                    <div className="w-14 h-14 flex items-center justify-center border border-white/10 rounded-full group-hover:border-chofoni-gold transition-colors duration-500"><Icons.Clock size={24} className="text-gray-400 group-hover:text-chofoni-gold transition-colors"/></div>
+                                    <div><p className="text-chofoni-gold text-xs uppercase tracking-widest mb-2 font-bold">Horaires</p><p className="text-white text-xl font-light">Lun - Sam : 10h00 - 20h00<br/>Dimanche : Sur rendez-vous</p></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* FORM SIDE */}
+                    <div className="bg-[#0a0a0a] p-8 md:p-12 border border-chofoni-gold/20 shadow-[0_0_50px_rgba(203,157,54,0.05)] relative overflow-hidden group">
+                        <div className="absolute top-0 right-0 w-32 h-32 bg-chofoni-gold/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+                        
+                        <h3 className="text-chofoni-gold font-serif text-3xl mb-2">Envoyez-nous un message</h3>
+                        <p className="text-gray-500 mb-10 text-sm font-light">Nos conseillers vous répondent sous 24h.</p>
+                        
+                        <form action={`https://formsubmit.co/${YOUR_EMAIL}`} method="POST" className="space-y-4">
+                            <input type="hidden" name="_subject" value="Contact Chofoni VIP" />
+                            
+                            <div className="grid md:grid-cols-2 gap-6">
+                                <FloatingInput label="Nom Complet" name="name" required={true} />
+                                <FloatingInput label="Téléphone" name="phone" type="tel" />
+                            </div>
+                            
+                            <FloatingInput label="Email" name="email" type="email" required={true} />
+                            <FloatingInput label="Sujet" name="subject" />
+                            
+                            <div className="relative group z-0 mb-6 w-full">
+                                <textarea name="message" rows="4" className="block py-4 px-0 w-full text-base text-white bg-transparent border-0 border-b border-gray-600 appearance-none focus:outline-none focus:ring-0 focus:border-chofoni-gold peer" placeholder=" " required></textarea>
+                                <label className="peer-focus:font-medium absolute text-sm text-gray-400 duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:left-0 peer-focus:text-chofoni-gold peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6">Votre Message</label>
+                            </div>
+
+                            <button className="w-full bg-chofoni-gold text-black py-5 uppercase tracking-[0.25em] text-sm font-bold hover:bg-white transition-all duration-500 shadow-lg mt-4 border border-chofoni-gold relative overflow-hidden group">
+                                <span className="relative z-10">Envoyer la demande</span>
+                                <div className="absolute inset-0 h-full w-full bg-white transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        );
+
+        // --- APP ---
+        const App = () => {
+            const [loading, setLoading] = React.useState(true);
+            const [cartOpen, setCartOpen] = React.useState(false);
+            const [cart, setCart] = React.useState(() => JSON.parse(localStorage.getItem('chofoni_cart') || '[]'));
+            React.useEffect(() => localStorage.setItem('chofoni_cart', JSON.stringify(cart)), [cart]);
+            const onRemove = (i) => { const n=[...cart]; n.splice(i,1); setCart(n); };
+
+            if (loading) return <IntroLoader onComplete={() => setLoading(false)} />;
+
+            return (
+                <div className="bg-chofoni-dark min-h-screen font-sans selection:bg-chofoni-gold selection:text-black">
+                    <AnnouncementBar />
+                    <Navbar cartCount={cart.length} onOpenCart={() => setCartOpen(true)} activePage="contact" />
+                    <CartDrawer isOpen={cartOpen} onClose={() => setCartOpen(false)} cart={cart} onRemove={onRemove} />
+                    <main><ContactPage /></main>
+                    <Footer />
+                    <a href={`https://wa.me/${YOUR_WHATSAPP}`} target="_blank" className="fixed bottom-6 right-6 z-[100] bg-[#25D366] text-white p-3 rounded-full shadow-2xl hover:scale-110 transition-transform"><Icons.WhatsApp size={28} /></a>
+                </div>
+            );
+        };
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHOFONI | Mon Panier Sécurisé</title>
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23050505%22/><text x=%2250%22 y=%2250%22 font-family=%22serif%22 font-weight=%22bold%22 font-size=%2265%22 fill=%22%23CB9D36%22 text-anchor=%22middle%22 dy=%22.35em%22>C</text></svg>">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { 'gold': '#D4AF37', 'gold-light': '#F3E5AB', 'dark': '#050505', 'dark-gray': '#101010' },
+                    fontFamily: { serif: ['Cinzel', 'serif'], sans: ['Montserrat', 'sans-serif'] },
+                    animation: { 
+                        'fade-in': 'fadeIn 0.8s ease-out forwards',
+                        'scale-in': 'scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'pulse-slow': 'pulseSlow 3s infinite',
+                        'shine': 'shine 2s infinite'
+                    },
+                    keyframes: { 
+                        fadeIn: { 'from': { opacity: '0', transform: 'translateY(10px)' }, 'to': { opacity: '1', transform: 'translateY(0)' } },
+                        scaleIn: { 'from': { opacity: '0', transform: 'scale(0.9)' }, 'to': { opacity: '1', transform: 'scale(1)' } },
+                        pulseSlow: { '0%, 100%': { opacity: '1' }, '50%': { opacity: '0.5' } },
+                        shine: { '0%': { transform: 'translateX(-100%)' }, '100%': { transform: 'translateX(100%)' } }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #050505; color: white; overflow-x: hidden; font-family: 'Montserrat', sans-serif; }
+        .glass-panel { background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .glass-nav { background: rgba(5, 5, 5, 0.9); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(212, 175, 55, 0.1); }
+        .input-field { background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); transition: all 0.3s; color: white; }
+        .input-field:focus { border-color: #D4AF37; box-shadow: 0 0 10px rgba(212, 175, 55, 0.1); outline: none; }
+        select option { background-color: #000; color: white; }
+        .success-bg { background: radial-gradient(circle at center, rgba(212, 175, 55, 0.15) 0%, rgba(5, 5, 5, 0.95) 70%); }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // --- CONFIGURATION ---
+        const YOUR_EMAIL = "elkissiimad9@gmail.com"; 
+        const YOUR_WHATSAPP = "212600000000"; 
+        const GIFT_THRESHOLD = 1500; 
+        
+        // --- ICONES ---
+        const Icon = ({ path, size = 20, className = "" }) => (<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>{path}</svg>);
+        const Icons = {
+            Menu: (p) => <Icon {...p} path={<><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></>} />,
+            ArrowLeft: (p) => <Icon {...p} path={<><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></>} />,
+            Trash: (p) => <Icon {...p} path={<><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></>} />,
+            Lock: (p) => <Icon {...p} path={<><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></>} />,
+            CheckCircle: (p) => <Icon {...p} path={<><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></>} />,
+            Truck: (p) => <Icon {...p} path={<><rect width="16" height="13" x="2" y="5" rx="2"/><path d="m18 5 3 3v5h-3"/><circle cx="6" cy="18" r="2"/><circle cx="16" cy="18" r="2"/></>} />,
+            WhatsApp: (p) => <Icon {...p} path={<path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/>} />,
+            Eye: (p) => <Icon {...p} path={<><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></>} />,
+            Shield: (p) => <Icon {...p} path={<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>} />,
+            ChevronDown: (p) => <Icon {...p} path={<path d="m6 9 6 6 6-6"/>} />,
+            BigCheck: (p) => <Icon {...p} size={64} path={<polyline points="20 6 9 17 4 12"/>} />,
+            Gift: (p) => <Icon {...p} path={<><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.9 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></>} />,
+            ShoppingBag: (p) => <Icon {...p} path={<><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></>} />,
+            X: (p) => <Icon {...p} path={<><path d="M18 6 6 18"/><path d="m6 6 12 12"/></>} />
+        };
+
+        const AnnouncementBar = () => (<div className="bg-gold text-black py-2 text-[10px] md:text-xs uppercase font-bold tracking-[0.2em] text-center">Livraison Gratuite & Paiement à la réception</div>);
+
+        // --- HEADER COMPLET ---
+        const Navbar = ({ cartCount }) => {
+            const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+            return (
+                <nav className="fixed w-full z-50 glass-nav top-0 py-4 shadow-xl">
+                    <div className="max-w-[1400px] mx-auto px-6 flex justify-between items-center">
+                        <button onClick={() => setMobileMenuOpen(true)} className="md:hidden text-white"><Icons.Menu size={24} /></button>
+                        <div className="hidden md:flex gap-8 text-xs uppercase tracking-widest text-gray-300">
+                            <a href="index.html" className="hover:text-gold transition-colors">Accueil</a>
+                            <a href="collection.html" className="hover:text-gold transition-colors">Collection</a>
+                        </div>
+                        <a href="index.html" className="text-3xl font-serif text-gold tracking-widest">CHOFONI</a>
+                        <div className="flex items-center gap-6 text-white">
+                            <a href="contact.html" className="hidden md:block text-xs uppercase tracking-widest hover:text-gold">Conciergerie</a>
+                            <div className="relative group text-gold">
+                                <Icons.ShoppingBag size={24} />
+                                {cartCount > 0 && <span className="absolute -top-2 -right-2 bg-white text-black text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">{cartCount}</span>}
+                            </div>
+                        </div>
+                    </div>
+                    {mobileMenuOpen && <div className="fixed inset-0 z-[60] bg-dark flex flex-col items-center justify-center space-y-8 animate-fade-in"><button onClick={()=>setMobileMenuOpen(false)} className="absolute top-8 right-8 text-white"><Icons.X size={32}/></button><a href="index.html" className="text-2xl font-serif text-white">Accueil</a><a href="collection.html" className="text-2xl font-serif text-white">Collection</a><a href="contact.html" className="text-2xl font-serif text-white">Contact</a></div>}
+                </nav>
+            );
+        };
+
+        // --- FOOTER COMPLET ---
+        const Footer = () => (
+            <footer className="bg-dark-gray text-white pt-20 pb-10 px-6 border-t border-white/5 mt-20">
+                <div className="max-w-[1400px] mx-auto grid md:grid-cols-3 gap-12 text-center md:text-left mb-16">
+                    <div><h2 className="text-3xl font-serif text-gold mb-6">CHOFONI</h2><p className="text-gray-500 text-sm leading-relaxed">L'excellence n'est pas un acte, c'est une habitude.</p></div>
+                    <div><h4 className="uppercase tracking-widest font-bold text-xs mb-6 text-white">Navigation</h4><div className="flex flex-col gap-4 text-sm text-gray-400"><a href="index.html" className="hover:text-gold transition-colors">Accueil</a><a href="collection.html" className="hover:text-gold transition-colors">Boutique</a><a href="cart.html" className="hover:text-gold transition-colors">Mon Panier</a></div></div>
+                    <div><h4 className="uppercase tracking-widest font-bold text-xs mb-6 text-white">Besoin d'aide ?</h4><a href={`https://wa.me/${YOUR_WHATSAPP}`} className="inline-flex items-center gap-2 text-gold border border-gold px-6 py-3 uppercase text-xs font-bold hover:bg-gold hover:text-black transition-colors"><Icons.WhatsApp size={16}/> WhatsApp</a></div>
+                </div>
+                <div className="text-center text-gray-700 text-[10px] uppercase tracking-widest border-t border-white/5 pt-8">&copy; 2025 Chofoni Luxury Retail.</div>
+            </footer>
+        );
+
+        // --- POPUP SUCCESS ---
+        const SuccessPopup = ({ countdown }) => (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-md p-4 animate-fade-in">
+                <div className="success-bg border border-gold/30 p-8 md:p-12 rounded-sm max-w-md w-full text-center relative overflow-hidden animate-scale-in shadow-[0_0_50px_rgba(212,175,55,0.2)]">
+                    <div className="w-20 h-20 bg-gold/10 rounded-full flex items-center justify-center mx-auto mb-6 text-gold animate-pulse-slow border border-gold/20"><Icons.BigCheck /></div>
+                    <h2 className="text-2xl md:text-3xl font-serif text-white mb-2">Commande Validée</h2>
+                    <p className="text-gray-400 text-sm leading-relaxed mb-6">Votre demande a été transmise. Un conseiller CHOFONI vous contactera pour la livraison.</p>
+                    <div className="bg-white/5 border border-dashed border-gold/40 p-4 rounded mb-8"><p className="text-gold text-xs uppercase tracking-widest font-bold mb-1">Cadeau de Fidélité</p><p className="text-gray-300 text-xs">Code promo pour la prochaine fois : <span className="text-white font-bold bg-gold/20 px-2 py-1 rounded">ROYAL10</span></p></div>
+                    <div className="inline-block bg-white/5 px-6 py-3 rounded-full border border-white/10"><p className="text-gold text-xs uppercase tracking-widest font-bold">Retour accueil dans {countdown}s</p></div>
+                </div>
+            </div>
+        );
+
+        const CartPage = () => {
+            const [cart, setCart] = React.useState(() => JSON.parse(localStorage.getItem('chofoni_cart') || '[]'));
+            const [total, setTotal] = React.useState(0);
+            const [isSuccess, setIsSuccess] = React.useState(false);
+            const [countdown, setCountdown] = React.useState(10);
+
+            React.useEffect(() => {
+                localStorage.setItem('chofoni_cart', JSON.stringify(cart));
+                setTotal(cart.reduce((acc, item) => acc + item.price, 0));
+            }, [cart]);
+
+            const removeItem = (index) => {
+                const newCart = [...cart];
+                newCart.splice(index, 1);
+                setCart(newCart);
+            };
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                try { await fetch(`https://formsubmit.co/ajax/${YOUR_EMAIL}`, { method: "POST", body: formData }); } catch (error) { console.log(error); }
+                setIsSuccess(true);
+                localStorage.removeItem('chofoni_cart');
+                setCart([]);
+                let counter = 10;
+                const timer = setInterval(() => {
+                    counter--;
+                    setCountdown(counter);
+                    if (counter <= 0) { clearInterval(timer); window.location.href = 'index.html'; }
+                }, 1000);
+            };
+
+            const progress = Math.min((total / GIFT_THRESHOLD) * 100, 100);
+            const remaining = Math.max(GIFT_THRESHOLD - total, 0);
+            const orderSummary = cart.map(item => `- ${item.name} (${item.price} DH)`).join('\n');
+            const whatsappMessage = `Bonjour CHOFONI, commande VIP :\n${orderSummary}\nTotal: ${total} DH`;
+            const cities = ["Casablanca", "Rabat", "Marrakech", "Tanger", "Agadir", "Fès", "Meknès", "Oujda", "Kenitra", "Autre"];
+
+            if (cart.length === 0 && !isSuccess) {
+                return (
+                    <div className="bg-dark min-h-screen flex flex-col">
+                        <AnnouncementBar />
+                        <Navbar cartCount={0} />
+                        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center animate-fade-in">
+                            <div className="w-24 h-24 rounded-full bg-white/5 flex items-center justify-center mb-8 border border-white/10"><Icons.Lock size={40} className="text-gray-600"/></div>
+                            <h1 className="text-4xl font-serif text-white mb-4">Votre panier est vide</h1>
+                            <a href="collection.html" className="bg-gold text-black px-10 py-4 uppercase font-bold tracking-[0.2em] hover:bg-white transition-colors">Découvrir la Collection</a>
+                        </div>
+                        <Footer />
+                    </div>
+                );
+            }
+
+            return (
+                <div className="bg-dark min-h-screen font-sans selection:bg-gold selection:text-black relative flex flex-col">
+                    <AnnouncementBar />
+                    <Navbar cartCount={cart.length} />
+                    
+                    {isSuccess && <SuccessPopup countdown={countdown} />}
+
+                    <main className="flex-1 pt-32 pb-20 px-4 md:px-8 max-w-7xl mx-auto w-full">
+                        <div className="mb-10 flex items-center gap-3 text-gray-400 hover:text-gold uppercase text-xs tracking-widest transition-colors cursor-pointer" onClick={() => window.location.href='collection.html'}>
+                            <Icons.ArrowLeft size={16}/> Continuer mes achats
+                        </div>
+
+                        <div className="grid lg:grid-cols-12 gap-12 lg:gap-20">
+                            {/* GAUCHE : PANIER & CONFIANCE */}
+                            <div className="lg:col-span-7 space-y-10 animate-fade-in">
+                                {/* BARRE CADEAU */}
+                                <div className="glass-panel p-6 rounded-sm border border-gold/20 relative overflow-hidden">
+                                    <div className="flex items-center gap-4 mb-4 relative z-10">
+                                        <div className={`p-3 rounded-full ${progress >= 100 ? 'bg-gold text-black animate-bounce' : 'bg-white/10 text-gray-400'}`}><Icons.Gift size={24}/></div>
+                                        <div className="flex-1">
+                                            <h3 className="text-white font-serif text-sm">{progress >= 100 ? "CADEAU DÉBLOQUÉ ! 🎁" : `Plus que ${remaining} DH pour un cadeau offert`}</h3>
+                                            <div className="w-full h-2 bg-white/10 rounded-full mt-2 overflow-hidden"><div className="h-full bg-gold transition-all duration-1000 ease-out relative" style={{width: `${progress}%`}}><div className="absolute inset-0 bg-white/30 animate-shine"></div></div></div>
+                                        </div>
+                                    </div>
+                                    {progress >= 100 && <p className="text-xs text-gold ml-14">Un accessoire surprise sera ajouté à votre colis !</p>}
+                                </div>
+
+                                <div>
+                                    <h2 className="text-xl text-white font-serif mb-6 flex items-center gap-3"><span className="bg-gold text-black w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">1</span> Votre Sélection ({cart.length})</h2>
+                                    <div className="space-y-4">
+                                        {cart.map((item, index) => (
+                                            <div key={index} className="glass-panel p-4 flex gap-6 items-center rounded-sm group hover:border-gold/30 transition-all duration-300">
+                                                <img src={item.image} className="w-24 h-28 object-cover rounded-sm border border-white/10" />
+                                                <div className="flex-1 py-1">
+                                                    <div className="flex justify-between items-start">
+                                                        <div><h3 className="text-white font-serif text-lg">{item.name}</h3><p className="text-gray-500 text-xs uppercase tracking-wider mt-1">{item.category}</p></div>
+                                                        <button onClick={() => removeItem(index)} className="text-gray-600 hover:text-red-500 transition-colors"><Icons.Trash size={18}/></button>
+                                                    </div>
+                                                    <div className="flex justify-between items-end mt-4"><p className="text-gold font-bold text-xl">{item.price} DH</p></div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div className="pt-8 border-t border-white/10">
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <div className="bg-white/5 p-6 rounded-sm border border-white/5 text-center"><div className="w-12 h-12 bg-black rounded-full flex items-center justify-center mx-auto mb-4 text-gold border border-white/10"><Icons.Eye size={24}/></div><h4 className="text-white text-sm font-bold mb-1">Vérification</h4><p className="text-gray-500 text-xs">Ouvrez avant de payer.</p></div>
+                                        <div className="bg-white/5 p-6 rounded-sm border border-white/5 text-center"><div className="w-12 h-12 bg-black rounded-full flex items-center justify-center mx-auto mb-4 text-gold border border-white/10"><Icons.Shield size={24}/></div><h4 className="text-white text-sm font-bold mb-1">Garantie</h4><p className="text-gray-500 text-xs">Qualité miroir certifiée.</p></div>
+                                        <div className="bg-white/5 p-6 rounded-sm border border-white/5 text-center"><div className="w-12 h-12 bg-black rounded-full flex items-center justify-center mx-auto mb-4 text-gold border border-white/10"><Icons.Truck size={24}/></div><h4 className="text-white text-sm font-bold mb-1">Livraison 24H</h4><p className="text-gray-500 text-xs">Expédition express.</p></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* DROITE : FORMULAIRE */}
+                            <div className="lg:col-span-5 animate-fade-in" style={{animationDelay: '0.2s'}}>
+                                <div className="sticky top-28">
+                                    <div className="glass-panel p-8 rounded-sm shadow-2xl border-t-4 border-t-gold relative overflow-hidden">
+                                        <div className="absolute -top-20 -right-20 w-40 h-40 bg-gold/10 rounded-full blur-3xl pointer-events-none"></div>
+                                        <h2 className="text-xl text-white font-serif mb-8 flex items-center gap-3"><span className="bg-gold text-black w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">2</span> Finaliser</h2>
+
+                                        <form onSubmit={handleSubmit} className="space-y-6">
+                                            <input type="hidden" name="_subject" value="NOUVELLE COMMANDE CHOFONI (Ticket)" />
+                                            <input type="hidden" name="Commande" value={orderSummary} />
+                                            <input type="hidden" name="Total" value={`${total} DH`} />
+                                            {progress >= 100 && <input type="hidden" name="Cadeau" value="OUI - CADEAU DEBLOQUÉ" />}
+
+                                            <div className="space-y-1"><label className="text-[10px] uppercase text-gold font-bold tracking-widest ml-1">Nom Complet</label><input type="text" name="Nom" required placeholder="Votre nom" className="w-full input-field p-4 text-sm rounded-sm" /></div>
+                                            <div className="space-y-1"><label className="text-[10px] uppercase text-gold font-bold tracking-widest ml-1">Téléphone</label><input type="tel" name="Telephone" required placeholder="06..." className="w-full input-field p-4 text-sm rounded-sm" /></div>
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="space-y-1"><label className="text-[10px] uppercase text-gold font-bold tracking-widest ml-1">Ville</label><div className="relative"><select name="Ville" required className="w-full input-field p-4 text-sm rounded-sm appearance-none cursor-pointer"><option value="" disabled selected>Choisir...</option>{cities.map(c => <option key={c} value={c}>{c}</option>)}</select><Icons.ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" size={14}/></div></div>
+                                                <div className="space-y-1"><label className="text-[10px] uppercase text-gold font-bold tracking-widest ml-1">Code Postal</label><input type="text" name="CodePostal" placeholder="Ex: 20000" className="w-full input-field p-4 text-sm rounded-sm" /></div>
+                                            </div>
+                                            <div className="space-y-1"><label className="text-[10px] uppercase text-gold font-bold tracking-widest ml-1">Adresse</label><textarea name="Adresse" required rows="2" placeholder="Quartier, Rue..." className="w-full input-field p-4 text-sm rounded-sm resize-none"></textarea></div>
+
+                                            <div className="bg-white/5 p-4 rounded-sm border border-white/5 space-y-3 mt-6">
+                                                <div className="flex justify-between text-gray-400 text-sm"><span>Sous-total</span><span>{total} DH</span></div>
+                                                <div className="flex justify-between text-gold text-sm"><span>Livraison</span><span className="uppercase font-bold">GRATUITE</span></div>
+                                                {progress >= 100 && <div className="flex justify-between text-gold text-sm font-bold animate-pulse"><span>Cadeau Surprise</span><span>OFFERT</span></div>}
+                                                <div className="h-px bg-white/10 my-2"></div>
+                                                <div className="flex justify-between text-white text-xl font-serif"><span>Total à Payer</span><span>{total} DH</span></div>
+                                            </div>
+
+                                            <button type="submit" className="w-full bg-gradient-to-r from-gold to-[#F3E5AB] text-black py-5 uppercase font-bold tracking-[0.2em] text-xs hover:scale-[1.02] transition-all duration-300 shadow-lg rounded-sm mt-4">Confirmer la Commande</button>
+                                            <p className="text-center text-gray-500 text-[10px] uppercase tracking-widest flex items-center justify-center gap-2"><Icons.Truck size={14}/> Paiement en espèces à la livraison</p>
+                                        </form>
+
+                                        <div className="mt-8 pt-6 border-t border-white/10 text-center">
+                                            <a href={`https://wa.me/${YOUR_WHATSAPP}?text=${encodeURIComponent(whatsappMessage)}`} target="_blank" className="flex items-center justify-center gap-3 w-full border border-[#25D366] text-[#25D366] py-4 uppercase font-bold text-xs tracking-widest hover:bg-[#25D366] hover:text-white transition-all duration-300 rounded-sm group"><Icons.WhatsApp size={20} className="group-hover:scale-110 transition-transform"/> Commander via WhatsApp</a>
+                                        </div>
+                                    </div>
+                                    <div className="mt-6 text-center"><p className="text-[10px] text-gray-600 flex items-center justify-center gap-2"><Icons.Lock size={12}/> Données cryptées et sécurisées</p></div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                    <Footer />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<CartPage />);
+    </script>
+</body>
+</html>

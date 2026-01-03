@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHOFONI | L'Excellence du Détail</title>
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23050505%22/><text x=%2250%22 y=%2250%22 font-family=%22serif%22 font-weight=%22bold%22 font-size=%2265%22 fill=%22%23CB9D36%22 text-anchor=%22middle%22 dy=%22.35em%22>C</text></svg>">
+
+    <meta name="description" content="Maroquinerie de luxe accessible au Maroc. Qualité miroir certifiée. Paiement à la livraison.">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { 'gold': '#D4AF37', 'gold-light': '#F3E5AB', 'dark': '#050505', 'dark-gray': '#121212' },
+                    fontFamily: { serif: ['Cinzel', 'serif'], sans: ['Montserrat', 'sans-serif'] },
+                    animation: { 
+                        'fade-in': 'fadeIn 0.8s ease-out forwards', 
+                        'slide-up': 'slideUp 0.6s ease-out forwards',
+                        'slide-in-right': 'slideInRight 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards'
+                    },
+                    keyframes: { 
+                        fadeIn: { 'from': { opacity: '0' }, 'to': { opacity: '1' } }, 
+                        slideUp: { 'from': { opacity: '0', transform: 'translateY(20px)' }, 'to': { opacity: '1', transform: 'translateY(0)' } },
+                        slideInRight: { '0%': { transform: 'translateX(100%)', opacity: '0' }, '100%': { transform: 'translateX(0)', opacity: '1' } }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #050505; color: white; overflow-x: hidden; font-family: 'Montserrat', sans-serif; }
+        .glass { background: rgba(5, 5, 5, 0.9); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(212, 175, 55, 0.15); }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const YOUR_WHATSAPP = "212600000000";
+
+        // --- DONNÉES (Avec Gestion de Stock simulée) ---
+        const PRODUCTS = [
+            { 
+                id: 1, 
+                name: "Portefeuille Goyard Saint Pierre", 
+                stock: 3, // STOCK FAIBLE = Message d'urgence
+                category: "Maroquinerie Homme", 
+                price: 189, 
+                badge: "Best Seller", 
+                image: "walletgoyard.png", 
+                description: "L'élégance intemporelle de la Maison Goyard. Toile Goyardine emblématique. Parfait pour l'homme moderne qui exige le meilleur.", 
+                details: ["Toile Goyardine enduite", "Intérieur Cuir Véritable", "6 fentes pour cartes", "Dimensions: 11cm x 9cm"] 
+            },
+            { 
+                id: 2, 
+                name: "Sac Salvatore Ferragamo Studio", 
+                stock: 8, // Stock normal
+                category: "Luxe Italien", 
+                price: 2100, 
+                badge: "Collection 2025", 
+                image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=1000", 
+                description: "Une pièce maîtresse de l'artisanat italien. Le Studio Bag incarne le raffinement absolu.", 
+                details: ["Cuir de veau pleine fleur", "Bijouterie Dorée", "Fabriqué en Italie (Replica High Grade)"] 
+            },
+            { 
+                id: 3, 
+                name: "Tote Signature", 
+                stock: 2, // STOCK TRÈS FAIBLE
+                category: "Quotidien Chic", 
+                price: 2800, 
+                badge: null, 
+                image: "https://images.unsplash.com/photo-1591561954557-26941169b49e?q=80&w=1000", 
+                description: "Le compagnon idéal de la femme active.", 
+                details: ["Grand format A4+", "Cuir grainé résistant", "Poche zippée intérieure"] 
+            },
+            { 
+                id: 4, 
+                name: "Le Classique Or", 
+                stock: 15,
+                category: "Accessoires", 
+                price: 850, 
+                badge: "Tendance", 
+                image: "walletsLV.png", 
+                description: "Un petit accessoire qui fait toute la différence.", 
+                details: ["Finition toile monogramme", "Bouton pression doré", "4 emplacements cartes"] 
+            }
+        ];
+
+        // --- ICONES ---
+        const Icon = ({ path, size = 20, className = "" }) => (<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>{path}</svg>);
+        const Icons = {
+            Menu: (p) => <Icon {...p} path={<><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></>} />,
+            ShoppingBag: (p) => <Icon {...p} path={<><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></>} />,
+            ArrowLeft: (p) => <Icon {...p} path={<><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></>} />,
+            X: (p) => <Icon {...p} path={<><path d="M18 6 6 18"/><path d="m6 6 12 12"/></>} />,
+            Check: (p) => <Icon {...p} path={<polyline points="20 6 9 17 4 12"/>} />,
+            Shield: (p) => <Icon {...p} path={<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>} />,
+            Truck: (p) => <Icon {...p} path={<><rect width="16" height="13" x="2" y="5" rx="2"/><path d="m18 5 3 3v5h-3"/><circle cx="6" cy="18" r="2"/><circle cx="16" cy="18" r="2"/></>} />,
+            WhatsApp: (p) => <Icon {...p} path={<path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/>} />,
+            Eye: (p) => <Icon {...p} path={<><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></>} />,
+            ChevronDown: (p) => <Icon {...p} path={<path d="m6 9 6 6 6-6"/>} />
+        };
+
+        const AnnouncementBar = () => (<div className="bg-gold text-black py-2 text-[10px] md:text-xs uppercase font-bold tracking-[0.2em] text-center">Livraison Gratuite & Paiement à la réception</div>);
+
+        // --- NOTIFICATION POPUP ---
+        const Notification = ({ message, onClose }) => (
+            <div className="fixed top-24 right-6 z-[100] animate-slide-in-right">
+                <div className="bg-[#101010] border border-gold/50 text-white px-6 py-4 rounded shadow-[0_0_20px_rgba(212,175,55,0.2)] flex items-center gap-4 min-w-[300px]">
+                    <div className="bg-gold/20 p-2 rounded-full text-gold"><Icons.Check size={20} /></div>
+                    <div><h4 className="font-serif text-gold text-sm font-bold">Succès</h4><p className="text-xs text-gray-300">{message}</p></div>
+                    <button onClick={onClose} className="ml-auto text-gray-500 hover:text-white"><Icons.X size={16}/></button>
+                </div>
+            </div>
+        );
+
+        // --- NAVBAR ---
+        const Navbar = ({ cartCount }) => {
+            const [isScrolled, setIsScrolled] = React.useState(false);
+            const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+            React.useEffect(() => { const s = () => setIsScrolled(window.scrollY > 20); window.addEventListener('scroll', s); return () => window.removeEventListener('scroll', s); }, []);
+            
+            return (
+                <nav className={`fixed w-full z-50 transition-all duration-500 ${isScrolled ? 'glass top-0 py-4 shadow-xl' : 'top-[32px] py-6 bg-transparent'}`}>
+                    <div className="max-w-[1400px] mx-auto px-6 flex justify-between items-center">
+                        <button onClick={() => setMobileMenuOpen(true)} className="md:hidden text-white"><Icons.Menu size={24} /></button>
+                        <div className="hidden md:flex gap-8 text-xs uppercase tracking-widest text-gray-300">
+                            <a href="index.html" className="hover:text-gold transition-colors">Accueil</a>
+                            <a href="collection.html" className="hover:text-gold transition-colors">Collection</a>
+                        </div>
+                        <a href="index.html" className="text-3xl font-serif text-gold tracking-widest">CHOFONI</a>
+                        <div className="flex items-center gap-6 text-white">
+                            <a href="contact.html" className="hidden md:block text-xs uppercase tracking-widest hover:text-gold">Conciergerie</a>
+                            <a href="cart.html" className="relative group">
+                                <Icons.ShoppingBag size={24} className="group-hover:text-gold transition-colors"/>
+                                {cartCount > 0 && <span className="absolute -top-2 -right-2 bg-gold text-black text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center animate-bounce">{cartCount}</span>}
+                            </a>
+                        </div>
+                    </div>
+                    {mobileMenuOpen && <div className="fixed inset-0 z-[60] bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center space-y-8 animate-fade-in"><button onClick={()=>setMobileMenuOpen(false)} className="absolute top-8 right-8 text-white"><Icons.X size={32}/></button><a href="index.html" className="text-2xl font-serif text-white">Accueil</a><a href="collection.html" className="text-2xl font-serif text-white">Collection</a><a href="cart.html" className="text-2xl font-serif text-gold">Mon Panier</a></div>}
+                </nav>
+            );
+        };
+
+        const Accordion = ({ title, icon, children }) => {
+            const [isOpen, setIsOpen] = React.useState(false);
+            return (
+                <div className="border-b border-white/10">
+                    <button onClick={() => setIsOpen(!isOpen)} className="w-full py-4 flex items-center justify-between text-left group"><span className="flex items-center gap-3 text-sm uppercase tracking-wider text-gray-300 group-hover:text-gold transition-colors">{icon} {title}</span><div className={`transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}><Icons.ChevronDown size={16} className="text-gray-500"/></div></button>
+                    <div className={`overflow-hidden transition-all duration-500 ${isOpen ? 'max-h-96 opacity-100 pb-4' : 'max-h-0 opacity-0'}`}><div className="text-gray-400 text-sm leading-relaxed pl-8">{children}</div></div>
+                </div>
+            );
+        };
+
+        const Footer = () => (
+            <footer className="bg-dark-gray text-white pt-20 pb-24 md:pb-10 px-6 border-t border-white/5 mt-20"> {/* Padding bottom augmenté pour mobile */}
+                <div className="max-w-[1400px] mx-auto grid md:grid-cols-3 gap-12 text-center md:text-left mb-16">
+                    <div><h2 className="text-3xl font-serif text-gold mb-6">CHOFONI</h2><p className="text-gray-500 text-sm leading-relaxed">L'excellence n'est pas un acte, c'est une habitude.</p></div>
+                    <div><h4 className="uppercase tracking-widest font-bold text-xs mb-6 text-white">Navigation</h4><div className="flex flex-col gap-4 text-sm text-gray-400"><a href="index.html" className="hover:text-gold transition-colors">Accueil</a><a href="collection.html" className="hover:text-gold transition-colors">Boutique</a><a href="cart.html" className="hover:text-gold transition-colors">Mon Panier</a></div></div>
+                    <div><h4 className="uppercase tracking-widest font-bold text-xs mb-6 text-white">Besoin d'aide ?</h4><a href={`https://wa.me/${YOUR_WHATSAPP}`} className="inline-flex items-center gap-2 text-gold border border-gold px-6 py-3 uppercase text-xs font-bold hover:bg-gold hover:text-black transition-colors"><Icons.WhatsApp size={16}/> WhatsApp</a></div>
+                </div>
+                <div className="text-center text-gray-700 text-[10px] uppercase tracking-widest border-t border-white/5 pt-8">&copy; 2025 Chofoni Luxury Retail.</div>
+            </footer>
+        );
+
+        const ProductPage = () => {
+            const [product, setProduct] = React.useState(null);
+            const [loading, setLoading] = React.useState(true);
+            const [cart, setCart] = React.useState(() => JSON.parse(localStorage.getItem('chofoni_cart') || '[]'));
+            const [showNotif, setShowNotif] = React.useState(false);
+
+            React.useEffect(() => {
+                const id = localStorage.getItem('selected_product_id');
+                if (id) { const found = PRODUCTS.find(p => p.id === parseInt(id)); setProduct(found); }
+                setTimeout(() => setLoading(false), 600);
+            }, []);
+
+            const addToCart = () => {
+                if(!product) return;
+                const newCart = [...cart, product];
+                setCart(newCart);
+                localStorage.setItem('chofoni_cart', JSON.stringify(newCart));
+                setShowNotif(true);
+                setTimeout(() => setShowNotif(false), 3000);
+            };
+
+            if (loading) return <div className="fixed inset-0 bg-dark flex items-center justify-center text-gold"><div className="text-4xl font-serif animate-pulse">CHOFONI</div></div>;
+            if (!product) return <div className="h-screen flex items-center justify-center text-white bg-dark">Produit introuvable.</div>;
+
+            return (
+                <div className="bg-dark min-h-screen">
+                    <AnnouncementBar />
+                    <Navbar cartCount={cart.length} />
+                    
+                    {showNotif && <Notification message="Produit ajouté au panier avec succès." onClose={() => setShowNotif(false)} />}
+
+                    {/* --- BOUTON STICKY MOBILE --- */}
+                    <div className="fixed bottom-0 left-0 w-full bg-[#101010] p-4 border-t border-gold/20 md:hidden z-50 flex gap-3 shadow-[0_-5px_20px_rgba(0,0,0,0.8)] animate-slide-up">
+                        <a href={`https://wa.me/${YOUR_WHATSAPP}?text=Info ${product.name}`} target="_blank" className="flex-1 bg-white/10 text-white py-3 rounded-sm font-bold uppercase text-xs flex items-center justify-center gap-2 border border-white/10">
+                            <Icons.WhatsApp size={18}/> Info
+                        </a>
+                        <button onClick={addToCart} className="flex-[2] bg-gold text-black py-3 rounded-sm font-bold uppercase text-xs shadow-lg flex items-center justify-center gap-2">
+                            Ajouter au Panier
+                        </button>
+                    </div>
+                    {/* ------------------------------ */}
+
+                    <main className="pt-32 pb-20 px-6 max-w-[1400px] mx-auto animate-fade-in">
+                        <div className="mb-8 flex items-center gap-2 text-xs uppercase tracking-widest text-gray-500"><a href="index.html" className="hover:text-gold">Accueil</a><span>/</span><a href="collection.html" className="hover:text-gold">Collection</a><span>/</span><span className="text-white">{product.name}</span></div>
+                        <div className="grid lg:grid-cols-2 gap-12 lg:gap-24 items-start">
+                            <div className="lg:sticky lg:top-32 h-auto">
+                                <div className="aspect-[4/5] w-full bg-[#101010] rounded-sm overflow-hidden relative group shadow-2xl border border-white/5">
+                                    <img src={product.image} className="w-full h-full object-cover transition-transform duration-[2s] group-hover:scale-110 cursor-zoom-in"/>
+                                    {product.badge && <div className="absolute top-4 left-4 bg-gold text-black text-[10px] uppercase font-bold px-3 py-1 tracking-widest">{product.badge}</div>}
+                                </div>
+                                <p className="text-center text-gray-500 text-[10px] mt-4 uppercase tracking-widest">Survolez pour zoomer</p>
+                            </div>
+                            <div className="flex flex-col space-y-8 pt-4">
+                                <div className="space-y-4 animate-slide-up">
+                                    <h2 className="text-gold text-xs uppercase tracking-[0.3em] font-bold">{product.category}</h2>
+                                    <h1 className="text-4xl md:text-5xl font-serif text-white leading-tight">{product.name}</h1>
+                                    <div className="flex items-center gap-4"><span className="text-3xl text-white font-light">{product.price} DH</span><span className="text-green-500 text-xs font-bold bg-green-500/10 px-2 py-1 rounded">En Stock</span></div>
+                                    
+                                    {/* --- SCARCITY (Pénurie) --- */}
+                                    {product.stock && product.stock <= 5 && (
+                                        <div className="inline-flex items-center gap-2 text-red-500 text-xs font-bold bg-red-500/10 px-3 py-2 rounded animate-pulse">
+                                            🔥 Vite ! Plus que {product.stock} pièces en stock
+                                        </div>
+                                    )}
+                                    {/* ------------------------- */}
+
+                                </div>
+                                <div className="h-px w-full bg-white/10"></div>
+                                <div className="prose prose-invert"><p className="text-gray-300 font-light text-lg leading-loose text-justify">{product.description}</p></div>
+                                
+                                {/* BOUTON DESKTOP (Caché sur mobile car on a le sticky) */}
+                                <div className="bg-[#0a0a0a] p-6 border border-gold/20 rounded-sm space-y-4 shadow-lg shadow-gold/5 hidden md:block">
+                                    <button onClick={addToCart} className="w-full bg-gold text-black py-5 uppercase tracking-[0.2em] text-sm font-bold hover:bg-white transition-all duration-300 shadow-[0_0_20px_rgba(212,175,55,0.4)] relative overflow-hidden group">
+                                        <span className="relative z-10 group-hover:text-black">Ajouter au Panier</span>
+                                        <div className="absolute inset-0 bg-white transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+                                    </button>
+                                    <div className="flex items-center justify-center gap-3 text-center bg-white/5 p-3 rounded border border-white/5">
+                                        <Icons.Eye size={20} className="text-gold animate-pulse"/>
+                                        <span className="text-xs uppercase font-bold text-gray-200 tracking-wider">Vérifiez le colis <span className="text-gold">AVANT</span> de payer</span>
+                                    </div>
+                                </div>
+
+                                <div className="space-y-2 pt-6">
+                                    <Accordion title="Détails" icon={<Icons.Check size={18} className="text-gold"/>}><ul className="list-disc pl-4 space-y-2">{product.details ? product.details.map((d,i)=><li key={i}>{d}</li>) : <li>Qualité Premium</li>}</ul></Accordion>
+                                    <Accordion title="Livraison" icon={<Icons.Truck size={18} className="text-gold"/>}><p>Livraison partout au Maroc (24h/48h).</p></Accordion>
+                                    <Accordion title="Garantie" icon={<Icons.Shield size={18} className="text-gold"/>}><p>Satisfait ou remboursé à la livraison.</p></Accordion>
+                                </div>
+                                <div className="pt-8 text-center">
+                                    <a href={`https://wa.me/${YOUR_WHATSAPP}?text=Bonjour, je suis intéressé par ${product.name}`} target="_blank" className="inline-flex items-center gap-2 text-white hover:text-gold transition-colors text-sm uppercase tracking-widest font-bold border-b border-transparent hover:border-gold pb-1"><Icons.WhatsApp size={18}/> Parler à un conseiller</a>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                    <Footer />
+                </div>
+            );
+        };
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<ProductPage />);
+    </script>
+</body>
+</html>

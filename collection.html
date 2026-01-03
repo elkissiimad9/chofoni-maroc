@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHOFONI | La Collection</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23050505%22/><text x=%2250%22 y=%2250%22 font-family=%22serif%22 font-weight=%22bold%22 font-size=%2265%22 fill=%22%23CB9D36%22 text-anchor=%22middle%22 dy=%22.35em%22>C</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { 'chofoni-gold': '#CB9D36', 'chofoni-dark': '#050505', 'chofoni-burgundy': '#742038' },
+                    fontFamily: { serif: ['Cinzel', 'serif'], sans: ['Montserrat', 'sans-serif'] },
+                    animation: { 'fade-in-up': 'fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards', 'ken-burns': 'kenBurns 15s ease-out infinite alternate' },
+                    keyframes: { fadeInUp: { 'from': { opacity: '0', transform: 'translateY(20px)' }, 'to': { opacity: '1', transform: 'translateY(0)' } }, kenBurns: { '0%': { transform: 'scale(1) translate(0, 0)' }, '100%': { transform: 'scale(1.1) translate(-1%, -1%)' } } }
+                }
+            }
+        }
+    </script>
+    <style>body { background-color: #050505; color: white; overflow-x: hidden; font-family: 'Montserrat', sans-serif; } .font-serif { font-family: 'Cinzel', serif; } .glass { background: rgba(5, 5, 5, 0.95); backdrop-filter: blur(15px); border-bottom: 1px solid rgba(203, 157, 54, 0.2); } /* Masquer la scrollbar */ .hide-scrollbar::-webkit-scrollbar { display: none; } .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }</style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        // --- DATA ---
+        const PRODUCTS = [
+            { id: 1, name: "Portefeuille Goyard Paris Saint Pierre", category: "Portefeuilles", subcategory: "Portefeuilles Homme Premium", price: 189, badge: "Best Seller", description: "Découvrez le mélange parfait entre tradition et modernité.", features: ["Marque authentique : Goyard Paris", "Toile Goyardine signature"], image: "walletgoyard.png" },
+            { id: 2, name: "Sac à Main Salvatore Ferragamo Studio Box", category: "Sacs", subcategory: "Sacs à Main Top Handle Premium", price: 2100, badge: "Nouveau", description: "L'excellence de la maroquinerie italienne.", features: ["Marque prestigieuse", "Cuir de veau lisse"], image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=1000" },
+            { id: 3, name: "Tote Signature", category: "Sacs", subcategory: "Quotidien", price: 2800, badge: null, description: "Le compagnon idéal pour les femmes actives.", features: ["Format A4", "Cuir Souple"], image: "https://images.unsplash.com/photo-1591561954557-26941169b49e?q=80&w=1000" },
+            { id: 4, name: "Le Classique Or", category: "Portefeuilles", subcategory: "Petite Maroquinerie", price: 850, badge: "Tendance", description: "Finition texturée résistante.", features: ["Finition Or", "Taille Compacte"], image: "walletsLV.png" },
+            { id: 5, name: "Dune Master", category: "Portefeuilles", subcategory: "Hommes", price: 950, badge: null, description: "Un cuir brut qui se patine avec le temps.", features: ["Cuir à Patine", "Extra Plat"], image: "https://images.unsplash.com/photo-1606503825008-909a6184aeb0?q=80&w=1000" },
+            { id: 6, name: "Black Edition", category: "Portefeuilles", subcategory: "Accessoires", price: 450, badge: "Limité", description: "Le minimalisme à son apogée.", features: ["Noir Mat", "Ultra-Léger"], image: "https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?q=80&w=1000" }
+        ];
+
+        // --- ICONS (Corrigées) ---
+        const Icon = ({ path, size = 24, className = "" }) => (<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>{path}</svg>);
+        const Icons = {
+            Menu: (p) => <Icon {...p} path={<><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></>} />,
+            X: (p) => <Icon {...p} path={<><path d="M18 6 6 18"/><path d="m6 6 12 12"/></>} />,
+            ShoppingBag: (p) => <Icon {...p} path={<><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></>} />,
+            ArrowLeft: (p) => <Icon {...p} path={<><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></>} />,
+            WhatsApp: (p) => <Icon {...p} path={<path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/>} />,
+            ChevronDown: (p) => <Icon {...p} path={<path d="m6 9 6 6 6-6"/>} />
+        };
+
+        const AnnouncementBar = () => (<div className="bg-black text-chofoni-gold py-2 text-[10px] md:text-xs uppercase font-bold tracking-widest text-center border-b border-chofoni-gold/20">Livraison Offerte dès 500 DH • Retours sous 14 jours</div>);
+
+        const Navbar = ({ cartCount }) => {
+            const [isScrolled, setIsScrolled] = React.useState(false);
+            const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+            React.useEffect(() => { const s = () => setIsScrolled(window.scrollY > 20); window.addEventListener('scroll', s); return () => window.removeEventListener('scroll', s); }, []);
+            
+            return (
+                <nav className={`fixed w-full z-50 transition-all duration-500 ${isScrolled ? 'glass top-0 shadow-2xl' : 'top-[34px] bg-transparent pt-4'}`}>
+                    <div className="max-w-[1600px] mx-auto px-6 h-16 md:h-20 flex justify-between items-center relative">
+                        <div className="flex items-center gap-8">
+                            <button onClick={() => setMobileMenuOpen(true)} className="md:hidden text-white"><Icons.Menu size={24} /></button>
+                            <div className="hidden lg:flex gap-10 text-sm uppercase tracking-[0.2em] text-gray-300">
+                                <a href="index.html" className="hover:text-chofoni-gold">Accueil</a>
+                                <a href="collection.html" className="text-chofoni-gold">Produits</a>
+                            </div>
+                        </div>
+                        <a href="index.html" className={`font-serif text-white tracking-widest absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 ${isScrolled?'text-2xl':'text-4xl'}`}>CHOFONI</a>
+                        <div className="flex items-center gap-6 text-white">
+                            <div className="hidden lg:flex gap-10 text-sm uppercase tracking-[0.2em] text-gray-300">
+                                <a href="story.html" className="hover:text-chofoni-gold">Histoire</a>
+                                <a href="contact.html" className="hover:text-chofoni-gold">Contact</a>
+                            </div>
+                            
+                            {/* --- LIEN DIRECT VERS LE PANIER --- */}
+                            <a href="cart.html" className="relative">
+                                <Icons.ShoppingBag size={24}/>
+                                {cartCount > 0 && <span className="absolute -top-1 -right-1 bg-chofoni-gold text-black text-[10px] w-4 h-4 rounded-full flex items-center justify-center animate-bounce">{cartCount}</span>}
+                            </a>
+                            {/* ---------------------------------- */}
+
+                        </div>
+                    </div>
+                    {mobileMenuOpen && <div className="fixed inset-0 z-[60] bg-chofoni-dark flex flex-col items-center justify-center space-y-8 animate-fade-in-up"><button onClick={()=>setMobileMenuOpen(false)} className="absolute top-6 right-6 text-white"><Icons.X size={32}/></button><a href="index.html" className="text-2xl font-serif text-white">Accueil</a><a href="collection.html" className="text-2xl font-serif text-white">Produits</a><a href="cart.html" className="text-2xl font-serif text-chofoni-gold">Mon Panier</a></div>}
+                </nav>
+            );
+        };
+
+        const Footer = () => (
+            <footer className="bg-chofoni-dark text-white pt-24 pb-12 px-6 border-t border-white/5">
+                <div className="max-w-[1600px] mx-auto grid md:grid-cols-4 gap-12 text-sm text-gray-500 mb-16">
+                    <div><h2 className="text-4xl font-serif text-chofoni-gold mb-6">CHOFONI</h2><p>Sélection exclusive de maroquinerie.</p></div>
+                    <div><h4 className="text-white text-xs uppercase font-bold mb-6">Menu</h4><div className="flex flex-col gap-3"><a href="collection.html" className="hover:text-chofoni-gold">Collection</a><a href="story.html" className="hover:text-chofoni-gold">Histoire</a><a href="contact.html" className="hover:text-chofoni-gold">Contact</a></div></div>
+                    <div><h4 className="text-white text-xs uppercase font-bold mb-6">Contact</h4><p>Casablanca, Maroc<br/>+212 6 00 00 00 00</p></div>
+                </div>
+                <div className="text-center text-xs text-gray-700 uppercase">© 2025 Chofoni.</div>
+            </footer>
+        );
+
+        const CollectionPage = ({ category, onProductClick, onAddToCart }) => {
+            const [filter, setFilter] = React.useState(category || 'Tous');
+            let filtered = filter === 'Tous' ? PRODUCTS : PRODUCTS.filter(p => p.category === filter);
+            const heroImages = { 'Tous': "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=2000", 'Sacs': "https://images.unsplash.com/photo-1594223274512-ad4803739b7c?q=80&w=2000", 'Portefeuilles': "https://images.unsplash.com/photo-1627123424574-724758594e93?q=80&w=2000" };
+            
+            return (
+                <div className="pt-32 pb-20 px-6 min-h-screen animate-fade-in-up">
+                    <header className="relative h-[40vh] w-full flex items-center justify-center overflow-hidden mb-16 rounded-sm">
+                        <div className="absolute inset-0 bg-black/40 z-10"></div>
+                        <img src={heroImages[filter] || heroImages['Tous']} className="absolute inset-0 w-full h-full object-cover animate-ken-burns opacity-80" />
+                        <div className="relative z-20 text-center">
+                            <h1 className="text-5xl md:text-8xl font-serif text-white mb-6">Showroom</h1>
+                            <p className="text-chofoni-gold text-sm uppercase tracking-[0.3em]">Collection {filter}</p>
+                        </div>
+                    </header>
+                    
+                    <div className="max-w-[1600px] mx-auto mb-12 flex flex-col md:flex-row justify-between items-center gap-6 sticky top-24 z-30 p-4 backdrop-blur-md bg-black/30 rounded-full border border-white/5">
+                        <div className="flex gap-2 md:gap-4 overflow-x-auto hide-scrollbar w-full md:w-auto">
+                            {['Tous', 'Sacs', 'Portefeuilles'].map(cat => (
+                                <button key={cat} onClick={() => setFilter(cat)} className={`text-xs md:text-sm uppercase tracking-widest px-6 py-3 rounded-full transition-all duration-300 whitespace-nowrap ${filter===cat ? 'bg-chofoni-gold text-black font-bold shadow-lg shadow-chofoni-gold/20' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>{cat}</button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-12 max-w-[1600px] mx-auto">
+                        {filtered.map((p, i) => (
+                            <article key={p.id} className="cursor-pointer group relative" style={{animationDelay: `${i * 100}ms`}}>
+                                <div onClick={() => onProductClick(p)} className="aspect-[3/4] overflow-hidden bg-[#101010] relative mb-4 rounded-sm shadow-2xl">
+                                    <img src={p.image} className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1.5s] group-hover:scale-110" />
+                                    <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors duration-500"></div>
+                                    {p.badge && <div className="absolute top-3 right-3 bg-white/10 backdrop-blur-md border border-white/20 text-white text-[10px] uppercase font-bold px-3 py-1 tracking-widest">{p.badge}</div>}
+                                    <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-500">
+                                        <button className="w-full bg-chofoni-gold text-black py-3 uppercase text-xs font-bold tracking-widest hover:bg-white transition-colors">Voir le Détail</button>
+                                    </div>
+                                </div>
+                                <div className="text-center space-y-2">
+                                    <p className="text-gray-500 text-[10px] uppercase tracking-widest">{p.subcategory}</p>
+                                    <h3 onClick={() => onProductClick(p)} className="text-white font-serif text-lg group-hover:text-chofoni-gold transition-colors duration-300">{p.name}</h3>
+                                    <span className="text-chofoni-gold font-light text-lg block">{p.price} DH</span>
+                                    <button onClick={(e) => { e.stopPropagation(); onAddToCart(p); }} className="text-xs text-gray-400 border-b border-gray-600 hover:text-white hover:border-white transition-colors pb-1">Ajout rapide</button>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [cart, setCart] = React.useState(() => JSON.parse(localStorage.getItem('chofoni_cart') || '[]'));
+            React.useEffect(() => localStorage.setItem('chofoni_cart', JSON.stringify(cart)), [cart]);
+            
+            // --- FONCTION AJOUTER AU PANIER MODIFIÉE ---
+            const addToCart = (p) => { 
+                setCart([...cart, p]); 
+                alert("Produit ajouté au panier !"); 
+                // Pas de redirection, on reste sur la page.
+            };
+
+            const goToProduct = (p) => {
+                localStorage.setItem('selected_product_id', p.id);
+                window.location.href = 'product.html';
+            };
+
+            return (
+                <div className="bg-chofoni-dark min-h-screen font-sans selection:bg-chofoni-gold selection:text-black">
+                    <AnnouncementBar />
+                    <Navbar cartCount={cart.length} />
+                    <main>
+                        <CollectionPage onProductClick={goToProduct} onAddToCart={addToCart} />
+                    </main>
+                    <Footer />
+                </div>
+            );
+        };
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHOFONI | L'Excellence Maroquinerie</title>
+    
+    <link rel="preconnect" href="https://images.unsplash.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://cdn.tailwindcss.com">
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23050505%22/><text x=%2250%22 y=%2250%22 font-family=%22serif%22 font-weight=%22bold%22 font-size=%2265%22 fill=%22%23CB9D36%22 text-anchor=%22middle%22 dy=%22.35em%22>C</text></svg>">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { 'gold': '#D4AF37', 'gold-light': '#F3E5AB', 'dark': '#080808', 'dark-light': '#121212' },
+                    fontFamily: { serif: ['Cinzel', 'serif'], sans: ['Montserrat', 'sans-serif'] },
+                    animation: { 
+                        'slow-zoom': 'slowZoom 20s infinite alternate',
+                        'marquee': 'marquee 25s linear infinite',
+                        'fade-up': 'fadeUp 0.8s ease-out forwards'
+                    },
+                    keyframes: { 
+                        slowZoom: { '0%': { transform: 'scale(1)' }, '100%': { transform: 'scale(1.1)' } },
+                        marquee: { '0%': { transform: 'translateX(0%)' }, '100%': { transform: 'translateX(-100%)' } },
+                        fadeUp: { '0%': { opacity: '0', transform: 'translateY(30px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #080808; color: white; overflow-x: hidden; font-family: 'Montserrat', sans-serif; }
+        .glass { background: rgba(8, 8, 8, 0.8); backdrop-filter: blur(15px); border-bottom: 1px solid rgba(212, 175, 55, 0.15); }
+        .text-gradient-gold { background: linear-gradient(to right, #D4AF37, #F3E5AB, #D4AF37); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-size: 200% auto; animation: shine 5s linear infinite; }
+        @keyframes shine { to { background-position: 200% center; } }
+        .reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s ease-out; } /* Transition accélérée */
+        .reveal.active { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const YOUR_WHATSAPP = "212600000000";
+
+        // --- ICONES ---
+        const Icon = ({ path, size = 24, className = "" }) => (<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" className={className}>{path}</svg>);
+        const Icons = {
+            Menu: (p) => <Icon {...p} path={<><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></>} />,
+            ShoppingBag: (p) => <Icon {...p} path={<><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></>} />,
+            ArrowRight: (p) => <Icon {...p} path={<><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></>} />,
+            Star: (p) => <Icon {...p} path={<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>} />,
+            Check: (p) => <Icon {...p} path={<polyline points="20 6 9 17 4 12"/>} />,
+            Eye: (p) => <Icon {...p} path={<><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></>} />,
+            ShieldCheck: (p) => <Icon {...p} path={<><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></>} />,
+            Box: (p) => <Icon {...p} path={<><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" x2="12" y1="22.08" y2="12"/></>} />,
+            X: (p) => <Icon {...p} path={<><path d="M18 6 6 18"/><path d="m6 6 12 12"/></>} />,
+            WhatsApp: (p) => <Icon {...p} path={<path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/>} />
+        };
+
+        // --- PRODUITS ---
+        const PRODUCTS = [
+            { id: 1, name: "Portefeuille Goyard Paris", category: "Maroquinerie", price: 189, badge: "Best Seller", image: "walletgoyard.png" },
+            { id: 2, name: "Sac à Main Salvatore Ferragamo", category: "Luxe Italien", price: 2100, badge: "Nouveau", image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=1000" },
+            { id: 3, name: "Tote Signature", category: "Quotidien", price: 2800, badge: null, image: "https://images.unsplash.com/photo-1591561954557-26941169b49e?q=80&w=1000" },
+            { id: 4, name: "Le Classique Or", category: "Accessoires", price: 850, badge: "Tendance", image: "walletsLV.png" }
+        ];
+
+        // --- SCROLL REVEAL ---
+        const Reveal = ({ children, delay = 0 }) => {
+            const ref = React.useRef(null);
+            React.useEffect(() => {
+                const observer = new IntersectionObserver(([entry]) => { if(entry.isIntersecting) entry.target.classList.add('active'); }, { threshold: 0.1 });
+                if(ref.current) observer.observe(ref.current);
+                return () => ref.current && observer.unobserve(ref.current);
+            }, []);
+            return (<div ref={ref} className="reveal" style={{transitionDelay: `${delay}ms`}}>{children}</div>);
+        };
+
+        // --- NAVBAR (OPTIMISÉE & LIÉE AU PANIER) ---
+        const Navbar = ({ cartCount }) => {
+            const [isScrolled, setIsScrolled] = React.useState(false);
+            const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+            React.useEffect(() => { const s = () => setIsScrolled(window.scrollY > 20); window.addEventListener('scroll', s); return () => window.removeEventListener('scroll', s); }, []);
+            
+            return (
+                <nav className={`fixed w-full z-50 transition-all duration-500 ${isScrolled ? 'glass top-0 py-4 shadow-2xl' : 'top-0 py-8 bg-gradient-to-b from-black/90 to-transparent'}`}>
+                    <div className="max-w-[1600px] mx-auto px-6 flex justify-between items-center">
+                        <button onClick={() => setMobileMenuOpen(true)} className="md:hidden text-white hover:text-gold transition-colors"><Icons.Menu size={24} /></button>
+                        <div className="hidden lg:flex gap-12 text-xs uppercase tracking-[0.25em] font-medium text-white/80">
+                            <a href="collection.html" className="hover:text-gold transition-colors hover:scale-105 transform duration-300">Collection</a>
+                            <a href="story.html" className="hover:text-gold transition-colors hover:scale-105 transform duration-300">Maison</a>
+                        </div>
+                        <a href="index.html" className={`font-serif text-white tracking-widest transition-all duration-500 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 ${isScrolled?'text-2xl':'text-4xl'} text-gradient-gold`}>CHOFONI</a>
+                        <div className="flex items-center gap-8 text-white">
+                            <a href="contact.html" className="hidden lg:block text-xs uppercase tracking-[0.25em] hover:text-gold">Conciergerie</a>
+                            {/* LIEN DIRECT VERS PANIER */}
+                            <a href="cart.html" className="relative group">
+                                <Icons.ShoppingBag size={24} className="group-hover:text-gold transition-colors"/>
+                                {cartCount > 0 && <span className="absolute -top-2 -right-2 bg-gold text-black text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center animate-bounce">{cartCount}</span>}
+                            </a>
+                        </div>
+                    </div>
+                    {mobileMenuOpen && <div className="fixed inset-0 z-[60] bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center space-y-10 animate-fade-in"><button onClick={()=>setMobileMenuOpen(false)} className="absolute top-8 right-8 text-white"><Icons.X size={32}/></button> <a href="collection.html" className="text-3xl font-serif text-white">Collection</a> <a href="story.html" className="text-3xl font-serif text-white">Maison</a> <a href="contact.html" className="text-3xl font-serif text-white">Contact</a></div>}
+                </nav>
+            );
+        };
+
+        const MarqueeBar = () => (
+            <div className="bg-gold text-black py-3 overflow-hidden border-y border-white/10 relative z-10">
+                <div className="animate-marquee whitespace-nowrap flex gap-12 items-center text-xs font-bold uppercase tracking-[0.3em]">
+                    <span>✦ Vérification du colis avant paiement</span>
+                    <span>✦ Paiement à la livraison</span>
+                    <span>✦ Satisfait ou Remboursé</span>
+                    <span>✦ Livraison Express 24h/48h</span>
+                    <span>✦ Qualité Miroir Certifiée</span>
+                </div>
+            </div>
+        );
+
+        const HeroSection = () => (
+            <header className="relative h-screen w-full flex items-center justify-center overflow-hidden">
+                <div className="absolute inset-0 bg-black/40 z-10"></div>
+                <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1445205170230-053b83016050?q=80&w=2000')] bg-cover bg-center bg-fixed animate-slow-zoom opacity-80"></div>
+                
+                <div className="relative z-20 text-center px-6 max-w-5xl mx-auto space-y-10 mt-12">
+                    <Reveal>
+                        <div className="inline-block border border-gold/50 backdrop-blur-md px-6 py-2 rounded-full mb-6">
+                            <p className="text-gold uppercase tracking-[0.3em] text-[10px] font-bold">L'Art de l'Excellence</p>
+                        </div>
+                        <h1 className="text-5xl md:text-8xl font-serif text-white leading-tight tracking-tighter drop-shadow-2xl">
+                            LE LUXE QUE <br/>
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-gold via-white to-gold italic font-light">VOUS MÉRITEZ.</span>
+                        </h1>
+                        <p className="text-gray-200 text-lg md:text-xl font-light max-w-xl mx-auto leading-relaxed mt-6">
+                            Ne payez que si vous êtes conquis. L'expérience shopping la plus sécurisée du Maroc.
+                        </p>
+                        <div className="pt-10 flex flex-col md:flex-row justify-center gap-6">
+                            <a href="collection.html" className="group relative px-14 py-5 bg-gold text-black uppercase tracking-[0.25em] text-xs font-bold overflow-hidden transition-all duration-500 hover:text-white border border-gold shadow-[0_0_40px_rgba(212,175,55,0.4)]">
+                                <span className="relative z-10 flex items-center gap-2">Découvrir la Collection</span>
+                                <div className="absolute inset-0 h-full w-full bg-black transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+                            </a>
+                        </div>
+                    </Reveal>
+                </div>
+                
+                <div className="absolute bottom-0 w-full z-20">
+                    <MarqueeBar />
+                </div>
+            </header>
+        );
+
+        const TrustBadges = () => (
+            <section className="bg-dark-light py-20 px-6 border-b border-white/5">
+                <div className="max-w-[1400px] mx-auto grid md:grid-cols-3 gap-8">
+                    <Reveal delay={100}>
+                        <div className="bg-[#0f0f0f] p-10 border border-white/5 hover:border-gold/50 transition-all duration-500 group text-center rounded-sm relative overflow-hidden">
+                            <div className="absolute top-0 right-0 w-24 h-24 bg-gold/5 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2"></div>
+                            <div className="w-20 h-20 mx-auto bg-black border border-white/10 rounded-full flex items-center justify-center text-gold mb-6 group-hover:scale-110 transition-transform shadow-lg"><Icons.Eye size={32}/></div>
+                            <h3 className="text-xl font-serif text-white mb-3">Vérifiez Avant de Payer</h3>
+                            <p className="text-gray-400 text-sm leading-relaxed">C'est votre droit. Ouvrez le colis devant le livreur. Touchez le cuir. Vérifiez les finitions. Si ce n'est pas parfait, ne payez rien.</p>
+                        </div>
+                    </Reveal>
+                    <Reveal delay={200}>
+                        <div className="bg-[#0f0f0f] p-10 border border-white/5 hover:border-gold/50 transition-all duration-500 group text-center rounded-sm relative overflow-hidden">
+                            <div className="absolute top-0 right-0 w-24 h-24 bg-gold/5 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2"></div>
+                            <div className="w-20 h-20 mx-auto bg-black border border-white/10 rounded-full flex items-center justify-center text-gold mb-6 group-hover:scale-110 transition-transform shadow-lg"><Icons.Box size={32}/></div>
+                            <h3 className="text-xl font-serif text-white mb-3">Stock Physique Maroc</h3>
+                            <p className="text-gray-400 text-sm leading-relaxed">Pas de dropshipping. Tout est à Casablanca, prêt à être expédié chez vous en 24/48h.</p>
+                        </div>
+                    </Reveal>
+                    <Reveal delay={300}>
+                        <div className="bg-[#0f0f0f] p-10 border border-white/5 hover:border-gold/50 transition-all duration-500 group text-center rounded-sm relative overflow-hidden">
+                            <div className="absolute top-0 right-0 w-24 h-24 bg-gold/5 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2"></div>
+                            <div className="w-20 h-20 mx-auto bg-black border border-white/10 rounded-full flex items-center justify-center text-gold mb-6 group-hover:scale-110 transition-transform shadow-lg"><Icons.Star size={32}/></div>
+                            <h3 className="text-xl font-serif text-white mb-3">Qualité "Miroir"</h3>
+                            <p className="text-gray-400 text-sm leading-relaxed">Nous sélectionnons la meilleure qualité possible (High Copy). Poids, matériaux, détails : l'illusion est parfaite.</p>
+                        </div>
+                    </Reveal>
+                </div>
+            </section>
+        );
+
+        const ShowcaseSection = () => (
+            <section className="bg-dark py-32 relative overflow-hidden">
+                <div className="absolute top-1/4 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent"></div>
+                <div className="max-w-[1600px] mx-auto px-6">
+                    <Reveal>
+                        <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+                            <div>
+                                <span className="text-gold text-xs uppercase tracking-[0.3em] font-bold mb-2 block">Sélection du Mois</span>
+                                <h2 className="text-4xl md:text-6xl font-serif text-white">Pièces Maîtresses</h2>
+                            </div>
+                            <a href="collection.html" className="text-white border-b border-gold pb-2 uppercase tracking-[0.2em] text-xs font-bold hover:text-gold transition-colors">Explorer la Boutique</a>
+                        </div>
+                    </Reveal>
+                    
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                        {PRODUCTS.map((p, i) => (
+                            <Reveal key={p.id} delay={i * 100}>
+                                <div 
+                                    onClick={() => {
+                                        localStorage.setItem('selected_product_id', p.id);
+                                        window.location.href = 'product.html'; 
+                                    }} 
+                                    className="cursor-pointer group"
+                                >
+                                    <div className="aspect-[3/4] overflow-hidden bg-[#101010] relative mb-6 rounded-sm shadow-2xl border border-white/5 group-hover:border-gold/30 transition-colors">
+                                        <img src={p.image} className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1.5s] group-hover:scale-110" loading="lazy" /> {/* LAZY LOADING ICI */}
+                                        <div className="absolute inset-0 bg-black/10 group-hover:bg-black/30 transition-colors"></div>
+                                        {p.badge && <div className="absolute top-4 right-4 bg-white/10 backdrop-blur-md border border-white/20 text-white text-[10px] uppercase font-bold px-3 py-1 tracking-widest shadow-lg">{p.badge}</div>}
+                                        <div className="absolute bottom-0 left-0 right-0 p-6 translate-y-full group-hover:translate-y-0 transition-transform duration-500 flex justify-center">
+                                            <button className="w-full bg-gold text-black py-3 uppercase text-[10px] font-bold tracking-[0.2em] hover:bg-white transition-colors shadow-xl">Voir le Détail</button>
+                                        </div>
+                                    </div>
+                                    <div className="text-center space-y-2">
+                                        <p className="text-gray-500 text-[10px] uppercase tracking-widest">{p.category}</p>
+                                        <h3 className="text-white font-serif text-lg group-hover:text-gold transition-colors duration-300">{p.name}</h3>
+                                        <span className="text-gold font-bold text-lg block">{p.price} DH</span>
+                                    </div>
+                                </div>
+                            </Reveal>
+                        ))}
+                    </div>
+                </div>
+            </section>
+        );
+
+        const VisualStatement = () => (
+            <section className="relative h-[60vh] flex items-center justify-center bg-fixed bg-center bg-cover" style={{backgroundImage: "url('https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=2000')"}}>
+                <div className="absolute inset-0 bg-black/70"></div>
+                <div className="relative z-10 text-center max-w-4xl px-6">
+                    <Reveal>
+                        <Icons.Star size={48} className="text-gold mx-auto mb-8 animate-pulse" />
+                        <h2 className="text-4xl md:text-7xl font-serif text-white mb-8 leading-tight">"BAN NADI... <br/> <span className="text-transparent bg-clip-text bg-gradient-to-r from-gold to-white">BLA CRÉDIT"</span></h2>
+                        <p className="text-gray-300 text-lg md:text-xl font-light mb-12">Le style n'est pas une question de prix. C'est une question d'attitude.</p>
+                        <a href="collection.html" className="inline-block bg-white text-black px-12 py-4 uppercase tracking-[0.2em] text-xs font-bold hover:bg-gold transition-colors">Rejoindre le Cercle</a>
+                    </Reveal>
+                </div>
+            </section>
+        );
+
+        const Footer = () => (
+            <footer className="bg-dark text-white pt-24 pb-12 px-6 border-t border-white/5">
+                <div className="max-w-[1600px] mx-auto grid md:grid-cols-3 gap-12 mb-20 text-center md:text-left">
+                    <div className="space-y-6">
+                        <h2 className="text-4xl font-serif text-gold">CHOFONI</h2>
+                        <p className="text-gray-500 text-sm leading-relaxed max-w-sm mx-auto md:mx-0">L'adresse de référence pour la maroquinerie de prestige au Maroc. Nous brisons les codes pour vous offrir l'excellence.</p>
+                    </div>
+                    <div>
+                        <h4 className="uppercase tracking-[0.2em] font-bold text-xs mb-8 text-white">Menu</h4>
+                        <div className="flex flex-col gap-4 text-sm text-gray-400">
+                            <a href="collection.html" className="hover:text-gold transition-colors">Collection Homme</a>
+                            <a href="collection.html" className="hover:text-gold transition-colors">Collection Femme</a>
+                            <a href="story.html" className="hover:text-gold transition-colors">Notre Histoire</a>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 className="uppercase tracking-[0.2em] font-bold text-xs mb-8 text-white">Service VIP</h4>
+                        <p className="text-gray-400 text-sm mb-6">Une question ? Notre conciergerie est disponible sur WhatsApp.</p>
+                        <a href={`https://wa.me/${YOUR_WHATSAPP}`} target="_blank" className="inline-flex items-center gap-3 text-gold border border-gold px-8 py-4 uppercase text-[10px] font-bold tracking-widest hover:bg-gold hover:text-black transition-colors">
+                            <Icons.WhatsApp size={18}/> Contact Direct
+                        </a>
+                    </div>
+                </div>
+                <div className="text-center text-gray-700 text-[10px] uppercase tracking-widest border-t border-white/5 pt-8">
+                    &copy; 2025 Chofoni Luxury Retail. Casablanca.
+                </div>
+            </footer>
+        );
+
+        // --- LOADER RAPIDE (0.8s) ---
+        const IntroLoader = ({ onComplete }) => {
+            React.useEffect(() => { const timer = setTimeout(onComplete, 800); return () => clearTimeout(timer); }, []);
+            return (
+                <div className="fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center">
+                    <div className="text-5xl md:text-9xl font-serif text-gold tracking-tighter animate-pulse">CHOFONI</div>
+                    <div className="mt-6 text-white text-xs uppercase tracking-[0.5em]">Maroc</div>
+                </div>
+            );
+        };
+
+        // --- APP ---
+        const App = () => {
+            const [loading, setLoading] = React.useState(true);
+            const [cart, setCart] = React.useState(() => {
+                const saved = localStorage.getItem('chofoni_cart');
+                return saved ? JSON.parse(saved) : [];
+            });
+
+            React.useEffect(() => { localStorage.setItem('chofoni_cart', JSON.stringify(cart)); }, [cart]);
+
+            if (loading) return <IntroLoader onComplete={() => setLoading(false)} />;
+
+            return (
+                <div className="bg-dark min-h-screen font-sans selection:bg-gold selection:text-black">
+                    <Navbar cartCount={cart.length} />
+                    
+                    <main>
+                        <HeroSection />
+                        <TrustBadges />
+                        <ShowcaseSection />
+                        <VisualStatement />
+                    </main>
+                    
+                    <Footer />
+                    
+                    <a href={`https://wa.me/${YOUR_WHATSAPP}`} target="_blank" className="fixed bottom-8 right-8 z-40 bg-[#25D366] text-white p-4 rounded-full shadow-[0_0_30px_rgba(37,211,102,0.3)] hover:scale-110 transition-transform cursor-pointer border-2 border-white/10 group flex items-center gap-3 pr-6">
+                        <Icons.WhatsApp size={28} />
+                        <span className="font-bold text-sm hidden md:inline">Commander</span>
+                    </a>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
